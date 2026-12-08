@@ -177,6 +177,15 @@ describe("computeMonthlyFinances", () => {
 });
 
 describe("getDashboardData", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-02-15T12:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("passes config to computeAlerts", () => {
     const units: Unit[] = [
       {
