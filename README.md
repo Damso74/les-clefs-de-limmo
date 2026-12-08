@@ -4,6 +4,8 @@ Application de démonstration pour le pilotage d'un parc immobilier communal.
 
 **Mode DEMO : Toutes les données sont fictives.**
 
+Exception isolée : le [prototype d'estimation DVF](docs/README-estimation-dvf.md), disponible sur `/estimation`, utilise des données publiques réelles. Il n'envoie aucune demande d'appel.
+
 ## Fonctionnalités
 
 - **Dashboard** : KPI en temps réel, alertes proactives, graphique facturé/encaissé

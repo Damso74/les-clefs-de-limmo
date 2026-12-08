@@ -41,3 +41,6 @@ next-env.d.ts
 # IDE
 .idea
 .vscode
+
+# Prototype open data : éventuels téléchargements bruts locaux
+/data/estimation-raw/
