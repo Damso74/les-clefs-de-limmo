@@ -8,6 +8,8 @@ import {
   parseDvfCsv,
   computeTrend,
   computeEstimate,
+  departmentOf,
+  parseEstimateQuery,
   type Sale,
 } from "./estimation.service";
 
@@ -46,6 +48,10 @@ describe("filterOutliers (Tukey 1,5·IQR)", () => {
     expect(filterOutliers(v)).toEqual(v);
   });
 
+  it("valeurs toutes identiques (IQR nul) : tout est gardé", () => {
+    expect(filterOutliers([5000, 5000, 5000, 5000, 5000])).toHaveLength(5);
+  });
+
   it("ne filtre pas sous 4 valeurs", () => {
     expect(filterOutliers([1, 1000, 100000])).toEqual([1, 1000, 100000]);
   });
@@ -79,6 +85,22 @@ describe("parseDvfCsv", () => {
     const sales = parseDvfCsv(csv);
     expect(sales).toHaveLength(1);
     expect(sales[0]).toMatchObject({ year: 2024, kind: "Appartement", pricePerM2: 5000 });
+  });
+
+  it("CSV vide, en-tête seul ou fin de ligne Windows", () => {
+    expect(parseDvfCsv("")).toEqual([]);
+    expect(parseDvfCsv(HEADER)).toEqual([]);
+    const crlf = [HEADER, "M1,2024-03-01,Vente,300000,Maison,100,6.12,45.90", ""].join("\r\n");
+    expect(parseDvfCsv(crlf)).toHaveLength(1);
+  });
+
+  it("refuse un CSV sans les colonnes attendues", () => {
+    expect(() => parseDvfCsv("a,b,c\n1,2,3")).toThrow();
+  });
+
+  it("exclut les ventes sans coordonnées", () => {
+    const csv = [HEADER, "M6,2024-01-01,Vente,300000,Appartement,60,,"].join("\n");
+    expect(parseDvfCsv(csv)).toHaveLength(0);
   });
 
   it("exclut les ventes multi-logements, non « Vente » et sans surface", () => {
@@ -139,5 +161,66 @@ describe("computeEstimate", () => {
 
   it("renvoie null sous le minimum de ventes", () => {
     expect(computeEstimate([sale(5000), sale(5100)], input)).toBeNull();
+  });
+});
+
+describe("computeEstimate, cas limites", () => {
+  const input = { lat: 45.9, lon: 6.12, kind: "Appartement" as const, radiusM: 500, surfaceM2: 50 };
+
+  it("aucune vente : null", () => {
+    expect(computeEstimate([], input)).toBeNull();
+  });
+
+  it("prix hors bornes de plausibilité ignorés avant le calcul", () => {
+    const sales = [100, 50_000, ...[5000, 5000, 5000, 5000, 5000]].map((p) => sale(p));
+    const r = computeEstimate(sales, input)!;
+    expect(r.salesUsed).toBe(5);
+    expect(r.outliersRemoved).toBe(0);
+  });
+
+  it("exactement le minimum de ventes : estimation fournie", () => {
+    expect(computeEstimate([4000, 4500, 5000, 5500, 6000].map((p) => sale(p)), input)).not.toBeNull();
+  });
+});
+
+describe("parseEstimateQuery", () => {
+  const valid: Record<string, string> = {
+    lat: "45.9",
+    lon: "6.12",
+    citycode: "74010",
+    kind: "Appartement",
+    radius: "500",
+    surface: "60",
+  };
+  const parse = (over: Record<string, string | null>) => {
+    const q = { ...valid, ...over };
+    return parseEstimateQuery((n) => (n in q ? q[n] : null));
+  };
+
+  it("accepte une requête valide, y compris la Corse", () => {
+    expect(parse({})).toMatchObject({ citycode: "74010", radiusM: 500, surfaceM2: 60 });
+    expect(parse({ citycode: "2A004" })).not.toBeNull();
+  });
+
+  it.each([
+    ["lat vide", { lat: "" }],
+    ["lat absente", { lat: null }],
+    ["lat hors bornes", { lat: "120" }],
+    ["code commune invalide", { citycode: "7401" }],
+    ["type inconnu", { kind: "Terrain" }],
+    ["rayon non proposé", { radius: "750" }],
+    ["surface trop petite", { surface: "5" }],
+    ["surface trop grande", { surface: "5000" }],
+    ["surface non numérique", { surface: "abc" }],
+  ])("refuse : %s", (_label, over) => {
+    expect(parse(over)).toBeNull();
+  });
+});
+
+describe("departmentOf", () => {
+  it("métropole, Corse et outre-mer", () => {
+    expect(departmentOf("74010")).toBe("74");
+    expect(departmentOf("2B033")).toBe("2B");
+    expect(departmentOf("97411")).toBe("974");
   });
 });

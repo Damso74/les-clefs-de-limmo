@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   computeEstimate,
+  departmentOf,
+  DVF_NOT_COVERED,
   parseDvfCsv,
-  type PropertyKind,
+  parseEstimateQuery,
+  selectSales,
   type Sale,
 } from "@/domain/services/estimation.service";
 
@@ -15,10 +18,7 @@ import {
  */
 
 const DVF_BASE = "https://files.data.gouv.fr/geo-dvf/latest/csv";
-const RADII = [300, 500, 1000, 2000] as const;
 const YEARS_BACK = 5;
-/** Départements absents de DVF (Alsace-Moselle) et Mayotte. */
-const NOT_COVERED = ["57", "67", "68", "976"];
 
 interface YearData {
   sales: Sale[];
@@ -29,10 +29,6 @@ interface YearData {
 const memo = new Map<string, Promise<YearData | null>>();
 const MEMO_MAX = 40;
 
-function departmentOf(citycode: string): string {
-  return citycode.startsWith("97") ? citycode.slice(0, 3) : citycode.slice(0, 2);
-}
-
 function loadYear(citycode: string, year: number): Promise<YearData | null> {
   const key = `${citycode}-${year}`;
   const cached = memo.get(key);
@@ -40,6 +36,7 @@ function loadYear(citycode: string, year: number): Promise<YearData | null> {
   const url = `${DVF_BASE}/${year}/communes/${departmentOf(citycode)}/${citycode}.csv`;
   const p = fetch(url, { next: { revalidate: 60 * 60 * 24 } })
     .then(async (res) => {
+      // 404 : année pas encore publiée, ou commune sans vente cette année-là.
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`DVF ${year} : HTTP ${res.status}`);
       return {
@@ -57,66 +54,60 @@ function loadYear(citycode: string, year: number): Promise<YearData | null> {
 }
 
 export async function GET(req: NextRequest) {
-  const q = req.nextUrl.searchParams;
-  const lat = Number(q.get("lat"));
-  const lon = Number(q.get("lon"));
-  const citycode = q.get("citycode") ?? "";
-  const kind = q.get("kind") as PropertyKind;
-  const radius = Number(q.get("radius"));
-  const surface = Number(q.get("surface"));
-
-  if (
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lon) ||
-    Math.abs(lat) > 90 ||
-    Math.abs(lon) > 180 ||
-    !/^(\d{5}|2[AB]\d{3})$/.test(citycode) ||
-    (kind !== "Maison" && kind !== "Appartement") ||
-    !RADII.includes(radius as (typeof RADII)[number]) ||
-    !(surface >= 9 && surface <= 1000)
-  ) {
-    return NextResponse.json({ error: "Paramètres invalides" }, { status: 400 });
+  const input = parseEstimateQuery((name) => req.nextUrl.searchParams.get(name));
+  if (!input) {
+    return NextResponse.json({ error: "Paramètres invalides." }, { status: 400 });
   }
 
-  if (NOT_COVERED.includes(departmentOf(citycode))) {
+  if (DVF_NOT_COVERED.includes(departmentOf(input.citycode))) {
     return NextResponse.json(
-      { error: "Les données DVF ne couvrent pas ce département (Alsace-Moselle, Mayotte)." },
+      {
+        error:
+          "Les données publiques DVF ne couvrent pas ce département (Alsace-Moselle, Mayotte). Contactez-nous pour une estimation.",
+      },
       { status: 422 }
     );
   }
 
-  try {
-    const currentYear = new Date().getFullYear();
-    const years = Array.from({ length: YEARS_BACK + 1 }, (_, i) => currentYear - YEARS_BACK + i);
-    const loaded = (await Promise.all(years.map((y) => loadYear(citycode, y))))
-      .map((d, i) => (d ? { year: years[i], ...d } : null))
-      .filter((d): d is { year: number } & YearData => d !== null)
-      .slice(-YEARS_BACK);
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: YEARS_BACK + 1 }, (_, i) => currentYear - YEARS_BACK + i);
+  const settled = await Promise.allSettled(years.map((y) => loadYear(input.citycode, y)));
 
-    if (loaded.length === 0) {
-      return NextResponse.json({ error: "Aucune donnée DVF pour cette commune." }, { status: 404 });
+  const failedYears: number[] = [];
+  const loaded: ({ year: number } & YearData)[] = [];
+  settled.forEach((r, i) => {
+    if (r.status === "rejected") {
+      console.error("API estimation:", r.reason);
+      failedYears.push(years[i]);
+    } else if (r.value) {
+      loaded.push({ year: years[i], ...r.value });
     }
+  });
+  const kept = loaded.slice(-YEARS_BACK);
 
-    const sales = loaded.flatMap((d) => d.sales);
-    const estimate = computeEstimate(sales, { lat, lon, kind, radiusM: radius, surfaceM2: surface });
-    const lastModified = loaded
-      .map((d) => (d.lastModified ? new Date(d.lastModified).getTime() : 0))
-      .reduce((a, b) => Math.max(a, b), 0);
-
-    return NextResponse.json({
-      estimate,
-      source: {
-        name: "Demandes de valeurs foncières (DVF) géolocalisées — DGFiP / Etalab, data.gouv.fr",
-        url: "https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/",
-        updatedAt: lastModified ? new Date(lastModified).toISOString() : null,
-        yearsCovered: loaded.map((d) => d.year),
-      },
-    });
-  } catch (error) {
-    console.error("API estimation:", error);
-    return NextResponse.json(
-      { error: "Données DVF momentanément indisponibles" },
-      { status: 502 }
-    );
+  if (kept.length === 0) {
+    return failedYears.length > 0
+      ? NextResponse.json({ error: "Données DVF momentanément indisponibles. Réessayez dans un instant." }, { status: 502 })
+      : NextResponse.json({ error: "Aucune vente publiée pour cette commune dans DVF." }, { status: 404 });
   }
+
+  const sales = kept.flatMap((d) => d.sales);
+  const estimate = computeEstimate(sales, input);
+  const lastModified = kept
+    .map((d) => (d.lastModified ? new Date(d.lastModified).getTime() : 0))
+    .reduce((a, b) => Math.max(a, b), 0);
+
+  return NextResponse.json({
+    estimate,
+    /** Ventes comparables trouvées avant filtrage (utile quand l'estimation est refusée). */
+    salesFound: selectSales(sales, input).length,
+    source: {
+      name: "Demandes de valeurs foncières (DVF) géolocalisées — DGFiP / Etalab, data.gouv.fr",
+      url: "https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/",
+      updatedAt: lastModified ? new Date(lastModified).toISOString() : null,
+      yearsCovered: kept.map((d) => d.year),
+      // Années passées en erreur réseau (hors année en cours non publiée).
+      failedYears: failedYears.filter((y) => y < currentYear),
+    },
+  });
 }

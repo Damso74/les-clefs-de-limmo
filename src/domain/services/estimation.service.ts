@@ -290,3 +290,41 @@ export function computeEstimate(sales: Sale[], input: EstimateInput): EstimateRe
     trendPct,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Validation des paramètres de l'API
+// ---------------------------------------------------------------------------
+
+export const RADII_M = [300, 500, 1000, 2000] as const;
+export const SURFACE_BOUNDS = { min: 9, max: 1000 } as const;
+/** Départements absents de DVF (Alsace-Moselle) et Mayotte. */
+export const DVF_NOT_COVERED = ["57", "67", "68", "976"];
+
+export interface EstimateQuery extends EstimateInput {
+  citycode: string;
+}
+
+/** Département d'un code INSEE (3 caractères outre-mer, 2A/2B en Corse). */
+export function departmentOf(citycode: string): string {
+  return citycode.startsWith("97") ? citycode.slice(0, 3) : citycode.slice(0, 2);
+}
+
+/** Valide les paramètres de requête ; renvoie null si l'un est invalide. */
+export function parseEstimateQuery(get: (name: string) => string | null): EstimateQuery | null {
+  const num = (name: string) => {
+    const raw = get(name);
+    return raw === null || raw.trim() === "" ? NaN : Number(raw);
+  };
+  const lat = num("lat");
+  const lon = num("lon");
+  const radiusM = num("radius");
+  const surfaceM2 = num("surface");
+  const citycode = get("citycode") ?? "";
+  const kind = get("kind");
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  if (!/^(\d{5}|2[AB]\d{3})$/.test(citycode)) return null;
+  if (kind !== "Maison" && kind !== "Appartement") return null;
+  if (!(RADII_M as readonly number[]).includes(radiusM)) return null;
+  if (!(surfaceM2 >= SURFACE_BOUNDS.min && surfaceM2 <= SURFACE_BOUNDS.max)) return null;
+  return { lat, lon, citycode, kind, radiusM, surfaceM2 };
+}
