@@ -31,7 +31,7 @@ Pas de workflow GitHub Actions dans ce dépôt : la vérification est locale (li
 - GO de Damien **par formulaire** avant : fusion, mise en production, release, suppression distante (branche, PR, données), manipulation de secret, tout envoi externe (e-mail, message, publication).
 - Jamais de force-push.
 - Ne jamais lire `.env*`, clés ou jetons ; aucun secret dans les commits, logs ou rapports.
-- CI : GitHub Actions hébergé est bloqué par la facturation. Toute CI lourde passe par les runners locaux du PC via la garde `gate.py` (`C:\Users\credo\Documents\ChatGPT\Boite Mail\pc-resource-control\gate.py`, vérifier `status` d'abord). Un seul bail lourd à la fois. Si un workflow hébergé apparaît et se déclenche, annuler le run (`gh run cancel`).
+- CI : GitHub Actions hébergé est bloqué par la facturation. Toute CI lourde passe par les runners locaux du PC via la garde `gate.py` (`C:\Users\credo\Documents\ChatGPT\Boite Mail\pc-resource-control\gate.py`, vérifier `status` d'abord). Au plus 2 CI lourdes en parallèle (lanceur local) et un seul opérateur à l'écran. Si un workflow hébergé apparaît et se déclenche, annuler le run (`gh run cancel`).
 - Tour de contrôle : `C:\Users\credo\Code\agents\pilotage` (`README.md`, `SUIVI-DECISIONS.md`, `PERIMETRES.md`). Les décisions, STOP et périmètres y sont tenus ; un STOP ne se lève jamais soi-même.
 
 ## Garde-fous propres aux Clefs de l'Immo
