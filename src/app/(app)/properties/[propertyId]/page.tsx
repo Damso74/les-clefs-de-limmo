@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Building2, MapPin, Home } from "lucide-react";
+import { ArrowLeft, Building2, MapPin } from "lucide-react";
+import { Home } from "@/components/ui/LegacyIcons";
 import {
   propertyMockRepo,
   unitMockRepo,
@@ -14,14 +15,13 @@ import { StatusBadge } from "@/components/cards/StatusBadge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 interface PropertyDetailPageProps {
-  params: {
+  params: Promise<{
     propertyId: string;
-  };
+  }>;
 }
 
-export default async function PropertyDetailPage({
-  params,
-}: PropertyDetailPageProps) {
+export default async function PropertyDetailPage(props: PropertyDetailPageProps) {
+  const params = await props.params;
   const property = await propertyMockRepo.getById(params.propertyId);
 
   if (!property) {

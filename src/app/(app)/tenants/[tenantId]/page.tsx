@@ -7,10 +7,10 @@ import {
   Phone,
   FileText,
   StickyNote,
-  Home,
   CreditCard,
   FolderOpen,
 } from "lucide-react";
+import { Home } from "@/components/ui/LegacyIcons";
 import {
   tenantMockRepo,
   leaseMockRepo,
@@ -24,14 +24,13 @@ import { StatusBadge } from "@/components/cards/StatusBadge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 interface TenantDetailPageProps {
-  params: {
+  params: Promise<{
     tenantId: string;
-  };
+  }>;
 }
 
-export default async function TenantDetailPage({
-  params,
-}: TenantDetailPageProps) {
+export default async function TenantDetailPage(props: TenantDetailPageProps) {
+  const params = await props.params;
   const tenant = await tenantMockRepo.getById(params.tenantId);
 
   if (!tenant) {

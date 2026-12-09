@@ -23,12 +23,13 @@ import { StatusBadge } from "@/components/cards/StatusBadge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 interface UnitDetailPageProps {
-  params: {
+  params: Promise<{
     unitId: string;
-  };
+  }>;
 }
 
-export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
+export default async function UnitDetailPage(props: UnitDetailPageProps) {
+  const params = await props.params;
   const unit = await unitMockRepo.getById(params.unitId);
 
   if (!unit) {

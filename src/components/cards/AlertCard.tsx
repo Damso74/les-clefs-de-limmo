@@ -8,10 +8,10 @@ import {
   ChevronRight,
   FileX2,
   CreditCard,
-  Home,
   Wrench,
   FileWarning,
 } from "lucide-react";
+import { Home } from "@/components/ui/LegacyIcons";
 import { cn } from "@/lib/utils";
 import type { Alert } from "@/domain/types";
 

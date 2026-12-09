@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FileQuestion, LayoutDashboard, Home } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
+import { FileQuestion, Home } from "@/components/ui/LegacyIcons";
 
 export default function NotFound() {
   return (

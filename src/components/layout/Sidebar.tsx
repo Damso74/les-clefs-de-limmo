@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Building2,
-  Home,
   Users,
   UserCircle,
   FileText,
@@ -17,6 +16,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { Home } from "@/components/ui/LegacyIcons";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/contexts/SidebarContext";
 

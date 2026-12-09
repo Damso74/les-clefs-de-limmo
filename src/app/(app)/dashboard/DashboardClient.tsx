@@ -3,18 +3,15 @@
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import {
-  Home,
   Users,
   TrendingUp,
   CreditCard,
-  Wallet,
   AlertTriangle,
   Wrench,
-  PiggyBank,
   Info,
   Bell,
-  Compass,
 } from "lucide-react";
+import { Home, Wallet, PiggyBank, Compass } from "@/components/ui/LegacyIcons";
 import type { KpiData, Alert, MonthlyFinance } from "@/domain/types";
 import { KpiCard } from "@/components/cards/KpiCard";
 import { AlertCard } from "@/components/cards/AlertCard";

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import { ChevronLeft, ChevronRight, X, Compass } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Compass } from "@/components/ui/LegacyIcons";
 
 export interface GuidedTourStep {
   title: string;

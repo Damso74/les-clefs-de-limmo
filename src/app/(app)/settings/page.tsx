@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Save, RotateCcw, Info, LayoutDashboard } from "lucide-react";
+import { RotateCcw, Info, LayoutDashboard } from "lucide-react";
+import { Save } from "@/components/ui/LegacyIcons";
 
 export default function SettingsPage() {
   const [vacantDaysThreshold, setVacantDaysThreshold] = useState(30);
