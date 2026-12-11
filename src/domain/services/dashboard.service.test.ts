@@ -177,6 +177,15 @@ describe("computeMonthlyFinances", () => {
 });
 
 describe("getDashboardData", () => {
+  // Date figée : sans elle, la vacance (depuis 2025-11-01) dépasse 200 jours à partir de mai 2026.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-02-15T12:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("passes config to computeAlerts", () => {
     const units: Unit[] = [
       {
