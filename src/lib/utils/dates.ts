@@ -20,7 +20,7 @@ export function currentMonth(): YearMonth {
  */
 export function addDays(date: ISODate, days: number): ISODate {
   const d = new Date(date);
-  d.setDate(d.getDate() + days);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().split("T")[0];
 }
 
@@ -88,18 +88,17 @@ export function parseYearMonth(value: string | null | undefined): YearMonth | nu
 }
 
 /**
- * Get last N months as YearMonth array
+ * Mois consécutifs dans l'ordre chronologique, mois de fin inclus.
  */
-export function getLastMonths(count: number): YearMonth[] {
+export function getLastMonths(count: number, endMonth: YearMonth = currentMonth()): YearMonth[] {
   const months: YearMonth[] = [];
-  const d = new Date();
-  
+  // Partir du 1er évite que le 31 mars recule au 3 mars au lieu de février.
+  const d = new Date(`${endMonth}-01T00:00:00Z`);
+
   for (let i = 0; i < count; i++) {
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    months.unshift(`${year}-${month}`);
-    d.setMonth(d.getMonth() - 1);
+    months.unshift(d.toISOString().slice(0, 7));
+    d.setUTCMonth(d.getUTCMonth() - 1);
   }
-  
+
   return months;
 }
