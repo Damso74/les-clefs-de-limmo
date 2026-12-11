@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import { resolveSiteUrl } from "@/lib/site/siteUrl";
 
 const inter = Inter({ subsets: ["latin"] });
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_APP_URL ??
-  process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000";
+// Avant : `A ?? B ? C : D` se lisait `(A ?? B) ? C : D` et ignorait NEXT_PUBLIC_APP_URL.
+const baseUrl = resolveSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
