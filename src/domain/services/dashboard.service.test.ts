@@ -177,6 +177,16 @@ describe("computeMonthlyFinances", () => {
 });
 
 describe("getDashboardData", () => {
+  const payment: Payment = {
+    ...baseEntity,
+    id: "PM1",
+    leaseId: "L1",
+    period: "2026-01",
+    dueDate: "2026-01-05",
+    amountDue: 500,
+    amountPaid: 300,
+  };
+
   // Date figée : sans elle, la vacance (depuis 2025-11-01) dépasse 200 jours à partir de mai 2026.
   beforeEach(() => {
     vi.useFakeTimers();
@@ -184,6 +194,39 @@ describe("getDashboardData", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("ouvre le dernier mois facturé sans sélectionner une période future", () => {
+    const payments = [
+      payment,
+      { ...payment, id: "PM2", period: "2026-03", dueDate: "2026-03-05" },
+      { ...payment, id: "PM3", period: "2025-11", dueDate: "2025-11-05" },
+    ];
+    const data = getDashboardData([], payments, [], [], [], null);
+    expect(data.selectedMonth).toBe("2026-01");
+    expect(data.kpis.rentBilled).toBe(500);
+    expect(data.monthlyFinances).toEqual([
+      { month: "2025-11", billed: 500, collected: 300 },
+      { month: "2025-12", billed: 0, collected: 0 },
+      { month: "2026-01", billed: 500, collected: 300 },
+    ]);
+  });
+
+  it("garde le mois courant sans historique ou quand il est facturé", () => {
+    const future = { ...payment, period: "2026-03", dueDate: "2026-03-05" };
+    const current = { ...payment, id: "PM2", period: "2026-02", dueDate: "2026-02-05" };
+    for (const payments of [[], [future], [current, payment]]) {
+      expect(getDashboardData([], payments, [], [], [], null).selectedMonth).toBe("2026-02");
+    }
+  });
+
+  it("respecte un mois explicite vide tout en conservant les alertes du jour", () => {
+    const data = getDashboardData([], [payment], [], [], [], "2025-12");
+    expect(data.selectedMonth).toBe("2025-12");
+    expect(data.kpis.rentBilled).toBe(0);
+    expect(data.monthlyFinances.map((m) => m.month)).toEqual(["2025-10", "2025-11", "2025-12"]);
+    expect(data.paymentsLateCount).toBe(1);
+    expect(data.alerts[0].type).toBe("payment_late");
   });
 
   it("passes config to computeAlerts", () => {

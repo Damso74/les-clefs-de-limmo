@@ -45,7 +45,7 @@ const DASHBOARD_TOUR_STEPS: GuidedTourStep[] = [
   {
     title: "Facturé vs encaissé",
     description:
-      "Le graphique montre l'évolution des loyers facturés et encaissés sur les 3 derniers mois, pour suivre les retards de paiement.",
+      "Le graphique compare les loyers facturés et encaissés pour le mois sélectionné et les deux mois précédents.",
   },
   {
     title: "Alertes à traiter",
@@ -132,7 +132,7 @@ export function DashboardClient({
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 break-words">Tableau de bord</h1>
           <p className="text-gray-500 mt-1 break-words">
-            Vue d&apos;ensemble de votre parc immobilier
+            Loyers de la période sélectionnée et alertes à ce jour
           </p>
         </div>
         <PeriodSelector selectedMonth={selectedMonth} variant="dropdown" />
@@ -250,7 +250,7 @@ export function DashboardClient({
         {/* Finance Chart */}
         <div ref={tourRefChart} className="lg:col-span-2 bg-white rounded-lg border p-6">
           <h2 className="text-lg font-semibold mb-4">
-            Facturé vs Encaissé (3 derniers mois)
+            Facturé et encaissé sur 3 mois
           </h2>
           <FinanceChart data={monthlyFinances} />
         </div>
