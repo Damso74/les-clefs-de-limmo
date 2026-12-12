@@ -7,11 +7,17 @@
 export * from "../../../DATA_MODEL";
 
 // Additional utility types for the application
-export type AlertSeverity = "critical" | "warning" | "info";
+export const ALERT_SEVERITIES = ["critical", "warning", "info"] as const;
+export type AlertSeverity = (typeof ALERT_SEVERITIES)[number];
+
+export const ALERT_TYPES = [
+  "contract_expiring", "contract_expired", "unit_vacant", "payment_late",
+  "maintenance_overbudget", "document_missing", "document_expired",
+] as const;
 
 export interface Alert {
   id: string;
-  type: "contract_expiring" | "contract_expired" | "unit_vacant" | "payment_late" | "maintenance_overbudget" | "document_missing" | "document_expired";
+  type: (typeof ALERT_TYPES)[number];
   severity: AlertSeverity;
   title: string;
   description: string;

@@ -3,24 +3,29 @@
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, BellOff, ChevronRight } from "lucide-react";
 import type { Alert } from "@/domain/types";
 import { AlertCard } from "@/components/cards/AlertCard";
+import { fetchAlerts } from "./notifications";
 
 export function Topbar() {
   const [notifOpen, setNotifOpen] = useState(false);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [notifications, setNotifications] = useState<Alert[] | "loading" | "error">("loading");
+  const loading = notifications === "loading";
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setLoading(true);
-    fetch("/api/alerts")
-      .then((res) => res.json())
-      .then((data) => setAlerts(data.alerts ?? []))
-      .catch(() => setAlerts([]))
-      .finally(() => setLoading(false));
-  }, []);
+    if (!loading) return;
+    const controller = new AbortController();
+    fetchAlerts(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setNotifications(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNotifications("error");
+      });
+    return () => controller.abort();
+  }, [loading]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -32,6 +37,7 @@ export function Topbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const alerts = Array.isArray(notifications) ? notifications : [];
   const topAlerts = alerts.slice(0, 5);
   const hasAlerts = alerts.length > 0;
 
@@ -64,10 +70,14 @@ export function Topbar() {
               type="button"
               onClick={() => setNotifOpen((o) => !o)}
               className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-600"
-              aria-label="Notifications"
+              aria-label={notifications === "error" ? "Notifications indisponibles" : "Notifications"}
               aria-expanded={notifOpen}
             >
-              <Bell className="w-5 h-5" />
+              {notifications === "error" ? (
+                <BellOff className="w-5 h-5 text-amber-700" />
+              ) : (
+                <Bell className="w-5 h-5" />
+              )}
               {hasAlerts && (
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
               )}
@@ -84,8 +94,19 @@ export function Topbar() {
                 </div>
                 <div className="max-h-[320px] overflow-y-auto">
                   {loading ? (
-                    <div className="p-6 text-center text-gray-500 text-sm">
+                    <div role="status" className="p-6 text-center text-gray-500 text-sm">
                       Chargement…
+                    </div>
+                  ) : notifications === "error" ? (
+                    <div className="p-4 text-center text-sm">
+                      <p role="alert" className="text-gray-700">Impossible de charger les alertes.</p>
+                      <button
+                        type="button"
+                        onClick={() => setNotifications("loading")}
+                        className="mt-2 px-3 py-2 font-medium text-primary rounded-lg hover:bg-gray-50"
+                      >
+                        Réessayer
+                      </button>
                     </div>
                   ) : topAlerts.length === 0 ? (
                     <div className="p-6 text-center text-gray-500 text-sm">

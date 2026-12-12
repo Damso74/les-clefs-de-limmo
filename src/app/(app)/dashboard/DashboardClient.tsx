@@ -50,7 +50,7 @@ const DASHBOARD_TOUR_STEPS: GuidedTourStep[] = [
   {
     title: "Alertes à traiter",
     description:
-      "Les alertes urgentes (contrats expirés, impayés, logements vacants) apparaissent ici. Consultez le détail dans le menu pour tout traiter.",
+      "Les alertes les plus urgentes apparaissent en premier. Faites défiler la liste pour toutes les consulter.",
   },
   {
     title: "Aller plus loin",
@@ -76,7 +76,6 @@ export function DashboardClient({
   contractsToRenewCount,
   paymentsLateCount,
 }: DashboardClientProps) {
-  const topAlerts = alerts.slice(0, 5);
   const [tourStep, setTourStep] = useState<number>(-1);
   const [tourCompletedThisSession, setTourCompletedThisSession] = useState(false);
   const [hasCompletedTourBefore, setHasCompletedTourBefore] = useState<boolean | null>(null);
@@ -255,33 +254,22 @@ export function DashboardClient({
           <FinanceChart data={monthlyFinances} />
         </div>
 
-        {/* Top Alerts */}
+        {/* Alertes classées par priorité */}
         <div id="alertes" ref={tourRefAlerts} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden scroll-mt-4">
-          <div className="px-5 pt-5 pb-3 border-b border-gray-100">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-amber-600" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Top 5 Alertes
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {alerts.length} {alerts.length !== 1 ? "alertes" : "alerte"} au total
-                  </p>
-                </div>
-              </div>
-              {alerts.length > 5 && (
-                <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-                  +{alerts.length - 5} autres
-                </span>
-              )}
+          <div className="flex items-center gap-2 px-5 pt-5 pb-3 border-b border-gray-100">
+            <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">Alertes à traiter</h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {alerts.length} {alerts.length !== 1 ? "alertes" : "alerte"} au total
+              </p>
             </div>
           </div>
 
           <div className="p-4">
-            {topAlerts.length === 0 ? (
+            {alerts.length === 0 ? (
               <div className="text-center py-10 rounded-lg bg-gray-50/80">
                 <div className="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3">
                   <TrendingUp className="w-6 h-6 text-green-600" />
@@ -292,8 +280,13 @@ export function DashboardClient({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
-                {topAlerts.map((alert) => (
+              <div
+                role="region"
+                aria-label="Liste des alertes"
+                tabIndex={0}
+                className="space-y-2 max-h-[320px] overflow-y-auto pr-1 rounded-lg focus-visible:outline-primary"
+              >
+                {alerts.map((alert) => (
                   <AlertCard key={alert.id} alert={alert} />
                 ))}
               </div>
