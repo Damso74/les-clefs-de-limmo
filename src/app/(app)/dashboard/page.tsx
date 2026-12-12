@@ -6,7 +6,7 @@ import {
   documentMockRepo,
 } from "@/domain/repositories";
 import { getDashboardData } from "@/domain/services/dashboard.service";
-import { currentMonth, parseYearMonth } from "@/lib/utils";
+import { parseYearMonth } from "@/lib/utils";
 import { DashboardClient } from "./DashboardClient";
 
 function parseOptionalInt(
@@ -31,8 +31,6 @@ interface DashboardPageProps {
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const params = await searchParams;
-  const selectedMonth =
-    parseYearMonth(params.month) ?? currentMonth();
   const config = {
     vacantDaysThreshold: parseOptionalInt(
       params.vacantDays,
@@ -61,18 +59,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     maintenance,
     contracts,
     documents,
-    selectedMonth,
+    parseYearMonth(params.month),
     config
   );
 
-  return (
-    <DashboardClient
-      kpis={dashboardData.kpis}
-      alerts={dashboardData.alerts}
-      monthlyFinances={dashboardData.monthlyFinances}
-      selectedMonth={selectedMonth}
-      contractsToRenewCount={dashboardData.contractsToRenewCount}
-      paymentsLateCount={dashboardData.paymentsLateCount}
-    />
-  );
+  return <DashboardClient {...dashboardData} />;
 }

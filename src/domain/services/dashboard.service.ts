@@ -14,7 +14,7 @@ import type {
   MonthlyFinance,
   YearMonth,
 } from "@/domain/types";
-import { today, daysBetween, addDays, getLastMonths } from "@/lib/utils";
+import { today, currentMonth, daysBetween, addDays, getLastMonths } from "@/lib/utils";
 
 /** Contrat à renouveler = expiré ou expire dans les X jours */
 export function isContractToRenew(contract: Contract, contractExpiryDays: number): boolean {
@@ -260,8 +260,18 @@ export function computeMonthlyFinances(
   });
 }
 
+/** Les données de démo peuvent s'arrêter avant le mois en cours. */
+function defaultDashboardMonth(payments: Payment[]): YearMonth {
+  const current = currentMonth();
+  let latest: YearMonth | undefined;
+  for (const { period } of payments) {
+    if (period <= current && (!latest || period > latest)) latest = period;
+  }
+  return latest ?? current;
+}
+
 /**
- * Get dashboard data (KPIs + alerts + chart data)
+ * Le mois sélectionné pilote les loyers et le graphique. Les alertes restent à la date du jour.
  * Contrats à renouveler et paiements en retard : même règle que /contracts et /payments.
  */
 export function getDashboardData(
@@ -270,11 +280,12 @@ export function getDashboardData(
   maintenance: Maintenance[],
   contracts: Contract[],
   documents: Document[],
-  selectedMonth: YearMonth,
+  requestedMonth: YearMonth | null,
   config?: Partial<DashboardConfig>
 ) {
   const fullConfig = { ...DEFAULT_CONFIG, ...config };
-  const last3Months = getLastMonths(3);
+  const selectedMonth = requestedMonth ?? defaultDashboardMonth(payments);
+  const last3Months = getLastMonths(3, selectedMonth);
 
   const contractsToRenewCount = contracts.filter((c) =>
     isContractToRenew(c, fullConfig.contractExpiryDays)
@@ -282,6 +293,7 @@ export function getDashboardData(
   const paymentsLateCount = payments.filter(isPaymentLate).length;
 
   return {
+    selectedMonth,
     kpis: computeKpis(units, payments, maintenance, selectedMonth),
     alerts: computeAlerts(
       units,

@@ -118,10 +118,13 @@ export function PaymentForm({
 
       {/* Payment Method */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="payment-method" className="block text-sm font-medium text-gray-700 mb-1">
           Méthode de paiement
         </label>
         <select
+          id="payment-method"
+          aria-invalid={!!errors.method}
+          aria-describedby={errors.method ? "payment-method-error" : undefined}
           {...register("method")}
           className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
@@ -131,6 +134,11 @@ export function PaymentForm({
           <option value="Chèque">Chèque</option>
           <option value="Espèces">Espèces</option>
         </select>
+        {errors.method && (
+          <p id="payment-method-error" className="text-red-500 text-sm mt-1">
+            {errors.method.message}
+          </p>
+        )}
       </div>
 
       {/* Paid At */}

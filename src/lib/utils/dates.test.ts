@@ -56,6 +56,15 @@ describe("getLastMonths", () => {
     expect(getLastMonths(1).length).toBe(1);
     expect(getLastMonths(12).length).toBe(12);
   });
+
+  it("ne saute pas février et ne double pas mars le 31 du mois", () => {
+    vi.setSystemTime(new Date(2026, 2, 31, 12));
+    expect(getLastMonths(3)).toEqual(["2026-01", "2026-02", "2026-03"]);
+  });
+
+  it("termine la série au mois demandé, même à cheval sur deux années", () => {
+    expect(getLastMonths(3, "2025-01")).toEqual(["2024-11", "2024-12", "2025-01"]);
+  });
 });
 
 describe("daysBetween", () => {
@@ -81,6 +90,11 @@ describe("addDays", () => {
 
   it("subtracts when days is negative", () => {
     expect(addDays("2026-02-10", -5)).toBe("2026-02-05");
+  });
+
+  it("conserve le bon jour d'échéance au changement d'heure en France", () => {
+    expect(addDays("2026-03-01", 30)).toBe("2026-03-31");
+    expect(addDays("2026-10-26", -2)).toBe("2026-10-24");
   });
 });
 
