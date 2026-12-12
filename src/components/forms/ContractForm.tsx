@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contractSchema, type ContractFormData } from "@/lib/validation";
 import type { Property, Unit } from "@/domain/types";
+import { costErrorMessage, optionalCost } from "./optionalCost";
 
 interface ContractFormProps {
   properties: Property[];
@@ -143,15 +144,23 @@ export function ContractForm({
 
       {/* Annual Cost */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="annualCost" className="block text-sm font-medium text-gray-700 mb-1">
           Coût annuel (€)
         </label>
         <input
+          id="annualCost"
           type="number"
           step="0.01"
-          {...register("annualCost", { valueAsNumber: true })}
+          {...register("annualCost", { setValueAs: optionalCost })}
+          aria-invalid={!!errors.annualCost}
+          aria-describedby={errors.annualCost ? "annualCost-error" : undefined}
           className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
+        {errors.annualCost && (
+          <p id="annualCost-error" role="alert" className="text-red-600 text-sm mt-1">
+            {costErrorMessage}
+          </p>
+        )}
       </div>
 
       {/* Notes */}

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { maintenanceSchema, type MaintenanceFormData } from "@/lib/validation";
 import type { Property, Unit } from "@/domain/types";
+import { costErrorMessage, optionalCost } from "./optionalCost";
 
 interface MaintenanceFormProps {
   properties: Property[];
@@ -174,26 +175,42 @@ export function MaintenanceForm({
       {/* Costs */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="costEstimate" className="block text-sm font-medium text-gray-700 mb-1">
             Coût estimé (€)
           </label>
           <input
+            id="costEstimate"
             type="number"
             step="0.01"
-            {...register("costEstimate", { valueAsNumber: true })}
+            {...register("costEstimate", { setValueAs: optionalCost })}
+            aria-invalid={!!errors.costEstimate}
+            aria-describedby={errors.costEstimate ? "costEstimate-error" : undefined}
             className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
+          {errors.costEstimate && (
+            <p id="costEstimate-error" role="alert" className="text-red-600 text-sm mt-1">
+              {costErrorMessage}
+            </p>
+          )}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="costReal" className="block text-sm font-medium text-gray-700 mb-1">
             Coût réel (€)
           </label>
           <input
+            id="costReal"
             type="number"
             step="0.01"
-            {...register("costReal", { valueAsNumber: true })}
+            {...register("costReal", { setValueAs: optionalCost })}
+            aria-invalid={!!errors.costReal}
+            aria-describedby={errors.costReal ? "costReal-error" : undefined}
             className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
+          {errors.costReal && (
+            <p id="costReal-error" role="alert" className="text-red-600 text-sm mt-1">
+              {costErrorMessage}
+            </p>
+          )}
         </div>
       </div>
 
