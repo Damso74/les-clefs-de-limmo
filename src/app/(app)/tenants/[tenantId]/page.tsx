@@ -19,7 +19,8 @@ import {
   paymentMockRepo,
   documentMockRepo,
 } from "@/domain/repositories";
-import { formatMoney, formatDate } from "@/lib/utils";
+import { paymentStatus } from "@/domain/services/payment.service";
+import { formatMoney, formatDate, today } from "@/lib/utils";
 import { StatusBadge } from "@/components/cards/StatusBadge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -68,6 +69,7 @@ export default async function TenantDetailPage({
 
   const fullName = `${tenant.firstName} ${tenant.lastName}`.trim();
   const activeLeases = leases.filter((l) => l.status === "Actif");
+  const asOf = today();
 
   return (
     <div className="space-y-6">
@@ -245,9 +247,7 @@ export default async function TenantDetailPage({
                         </div>
                       )}
                     </div>
-                    <StatusBadge
-                      status={payment.computedStatus || "Non payé"}
-                    />
+                    <StatusBadge status={paymentStatus(payment, asOf)} />
                   </div>
                 </div>
               ))}

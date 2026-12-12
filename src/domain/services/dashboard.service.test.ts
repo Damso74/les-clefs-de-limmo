@@ -59,6 +59,17 @@ describe("computeKpis", () => {
     expect(kpis.unpaidRent).toBe(200);
   });
 
+  it("conserve l'impayé d'un bail même si un autre a versé un trop-perçu", () => {
+    const payments: Payment[] = [
+      { ...baseEntity, id: "PM1", leaseId: "L1", period: "2026-02", dueDate: "2026-02-05", amountDue: 785, amountPaid: 0 },
+      { ...baseEntity, id: "PM2", leaseId: "L2", period: "2026-02", dueDate: "2026-02-05", amountDue: 785, amountPaid: 800 },
+    ];
+    const kpis = computeKpis([], payments, [], "2026-02");
+    expect(kpis.unpaidRent).toBe(785);
+    expect(kpis.rentCollected).toBe(800);
+    expect(computeKpis([], payments.slice(1), [], "2026-02").unpaidRent).toBe(0);
+  });
+
   it("ignores payments from other months", () => {
     const units: Unit[] = [
       { ...baseEntity, id: "U0001", propertyId: "P0001", label: "A1", type: "T2", status: "Occupé" },

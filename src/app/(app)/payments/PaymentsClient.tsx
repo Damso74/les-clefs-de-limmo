@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import { Plus } from "lucide-react";
 import type { Payment, Lease } from "@/domain/types";
-import { isPaymentLate } from "@/domain/services/dashboard.service";
+import { getPaymentGroups } from "@/domain/services/payment.service";
+import { formatMoney, today } from "@/lib/utils";
 import { DataTable } from "@/components/tables/DataTable";
 import { paymentColumns } from "@/components/tables/columns";
 import { FilterButton } from "@/components/ui/FilterButton";
@@ -23,33 +24,8 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
   const [filter, setFilter] = useState<FilterType>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const today = new Date().toISOString().split("T")[0];
-
-  const filteredPayments = useMemo(() => {
-    switch (filter) {
-      case "paid":
-        return payments.filter((p) => p.computedStatus === "Payé");
-      case "late":
-        return payments.filter(
-          (p) => p.dueDate < today && p.amountPaid < p.amountDue
-        );
-      case "unpaid":
-        return payments.filter((p) => 
-          p.computedStatus === "Non payé" || p.computedStatus === "Partiel"
-        );
-      default:
-        return payments;
-    }
-  }, [payments, filter, today]);
-
-  const counts = {
-    all: payments.length,
-    paid: payments.filter((p) => p.computedStatus === "Payé").length,
-    late: payments.filter(isPaymentLate).length,
-    unpaid: payments.filter((p) => 
-      p.computedStatus === "Non payé" || p.computedStatus === "Partiel"
-    ).length,
-  };
+  const asOf = today();
+  const groups = useMemo(() => getPaymentGroups(payments, asOf), [payments, asOf]);
 
   const handleAddPayment = (data: PaymentFormData) => {
     // Create new payment (demo mode - in-memory)
@@ -63,8 +39,6 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
       paidAt: data.paidAt,
       method: data.method,
       comment: data.comment,
-      computedStatus: data.amountPaid >= data.amountDue ? "Payé" : 
-                      data.amountPaid > 0 ? "Partiel" : "Non payé",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -74,7 +48,16 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
   };
 
   return (
-    <>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Paiements</h1>
+        <p className="text-gray-500 mt-1" aria-live="polite">
+          {groups.all.length} échéance{groups.all.length > 1 ? "s" : ""} •{" "}
+          {groups.paid.length} réglée{groups.paid.length > 1 ? "s" : ""} •{" "}
+          {groups.unpaid.length} impayée{groups.unpaid.length > 1 ? "s" : ""} dont {groups.late.length} en retard
+          {" • "}{formatMoney(groups.outstanding)} à encaisser
+        </p>
+      </div>
       <div className="flex justify-end mb-4">
         <button
           onClick={() => setIsModalOpen(true)}
@@ -87,7 +70,7 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
 
       <DataTable
         columns={paymentColumns}
-        data={filteredPayments}
+        data={groups[filter]}
         searchPlaceholder="Rechercher un paiement..."
         filters={
           <>
@@ -95,25 +78,25 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
               label="Tous"
               active={filter === "all"}
               onClick={() => setFilter("all")}
-              count={counts.all}
+              count={groups.all.length}
             />
             <FilterButton
               label="Payés"
               active={filter === "paid"}
               onClick={() => setFilter("paid")}
-              count={counts.paid}
+              count={groups.paid.length}
             />
             <FilterButton
               label="En retard"
               active={filter === "late"}
               onClick={() => setFilter("late")}
-              count={counts.late}
+              count={groups.late.length}
             />
             <FilterButton
               label="Impayés"
               active={filter === "unpaid"}
               onClick={() => setFilter("unpaid")}
-              count={counts.unpaid}
+              count={groups.unpaid.length}
             />
           </>
         }
@@ -131,6 +114,6 @@ export function PaymentsClient({ payments: initialPayments, leases }: PaymentsCl
           onCancel={() => setIsModalOpen(false)}
         />
       </Modal>
-    </>
+    </div>
   );
 }

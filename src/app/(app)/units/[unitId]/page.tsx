@@ -18,7 +18,8 @@ import {
   documentMockRepo,
   tenantMockRepo,
 } from "@/domain/repositories";
-import { formatMoney, formatDate, formatArea, formatFloor } from "@/lib/utils";
+import { paymentStatus } from "@/domain/services/payment.service";
+import { formatMoney, formatDate, formatArea, formatFloor, today } from "@/lib/utils";
 import { StatusBadge } from "@/components/cards/StatusBadge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -64,6 +65,7 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
   }
 
   const allDocuments = [...documents, ...leaseDocuments];
+  const asOf = today();
 
   const breadcrumbItems = [
     { label: "Lots", href: "/units" },
@@ -261,7 +263,7 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
                         </div>
                       )}
                     </div>
-                    <StatusBadge status={payment.computedStatus || "Non payé"} />
+                    <StatusBadge status={paymentStatus(payment, asOf)} />
                   </div>
                 </div>
               ))}

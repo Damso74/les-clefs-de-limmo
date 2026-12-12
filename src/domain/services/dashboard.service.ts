@@ -15,6 +15,7 @@ import type {
   YearMonth,
 } from "@/domain/types";
 import { today, currentMonth, daysBetween, addDays, getLastMonths } from "@/lib/utils";
+import { isPaymentLate, totalOutstanding } from "./payment.service";
 
 /** Contrat à renouveler = expiré ou expire dans les X jours */
 export function isContractToRenew(contract: Contract, contractExpiryDays: number): boolean {
@@ -34,12 +35,6 @@ export function getContractRenewalStatus(
   if (contract.endDate < todayStr) return "Expiré";
   if (contract.endDate <= threshold) return "Expire <30j";
   return "OK";
-}
-
-/** Paiement en retard = échéance dépassée et pas encore payé en totalité */
-export function isPaymentLate(payment: Payment): boolean {
-  const todayStr = today();
-  return payment.dueDate < todayStr && payment.amountPaid < payment.amountDue;
 }
 
 interface DashboardConfig {
@@ -76,7 +71,7 @@ export function computeKpis(
 
   const rentBilled = monthPayments.reduce((sum, p) => sum + p.amountDue, 0);
   const rentCollected = monthPayments.reduce((sum, p) => sum + p.amountPaid, 0);
-  const unpaidRent = rentBilled - rentCollected;
+  const unpaidRent = totalOutstanding(monthPayments);
 
   // Maintenance cost YTD (current year)
   const currentYear = month.split("-")[0];
@@ -171,7 +166,7 @@ export function computeAlerts(
 
   // Payment late alerts : même règle que /payments (today > dueDate ET amountPaid < amountDue)
   payments.forEach((payment) => {
-    if (isPaymentLate(payment)) {
+    if (isPaymentLate(payment, todayStr)) {
       const daysLate = daysBetween(payment.dueDate, todayStr);
       const amountDue = payment.amountDue - payment.amountPaid;
       alerts.push({
@@ -290,7 +285,8 @@ export function getDashboardData(
   const contractsToRenewCount = contracts.filter((c) =>
     isContractToRenew(c, fullConfig.contractExpiryDays)
   ).length;
-  const paymentsLateCount = payments.filter(isPaymentLate).length;
+  const todayStr = today();
+  const paymentsLateCount = payments.filter((p) => isPaymentLate(p, todayStr)).length;
 
   return {
     selectedMonth,
