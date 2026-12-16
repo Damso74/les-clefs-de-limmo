@@ -24,6 +24,12 @@ async function check(page, route, width) {
   await dialog.waitFor();
   await page.evaluate(() => document.fonts.ready);
   await dialog.screenshot({ path: out + "/" + route + "-" + width + ".png", animations: "disabled" });
+  const close = dialog.getByRole("button", { name: "Fermer", exact: true });
+  assert.ok(await close.evaluate(el => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return width >= 44 && height >= 44 &&
+      [4, height / 2, height - 4].every(y => el.contains(document.elementFromPoint(left + width / 2, top + y)));
+  }), "Bouton de fermeture masqué ou trop petit");
   const result = await dialog.evaluate((modal) => {
     const form = modal.querySelector("form");
     const viewport = document.documentElement.clientWidth;
@@ -48,7 +54,8 @@ async function check(page, route, width) {
     assert.ok(await first.evaluate(el => document.getElementById(el.getAttribute("aria-describedby"))?.textContent.trim()));
     await dialog.screenshot({ path: out + "/tenant-error-" + width + ".png", animations: "disabled" });
   }
-  await page.keyboard.press("Escape");
+  if (width === 360) await close.tap();
+  else await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   return result;
 }
@@ -66,7 +73,7 @@ async function main() {
     }
     browser = await chromium.launch({ channel: "chrome" });
     for (const width of [360, 390]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+      const page = await browser.newPage({ viewport: { width, height: 844 }, locale: "fr-FR", isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
       page.setDefaultTimeout(6000);
       await page.route("**/*", route => new URL(route.request().url()).origin === origin && route.request().method() === "GET" ? route.continue() : route.abort());
       for (const route of Object.keys(routes)) {
