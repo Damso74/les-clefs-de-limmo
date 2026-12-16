@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { paymentSchema, type PaymentFormData } from "@/lib/validation";
@@ -18,6 +20,7 @@ export function PaymentForm({
   onCancel,
   defaultValues,
 }: PaymentFormProps) {
+  const formId = useId();
   const {
     register,
     handleSubmit,
@@ -32,15 +35,15 @@ export function PaymentForm({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {/* Lease */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-leaseId"} className="block text-sm font-medium text-gray-700 mb-1">
           Bail *
         </label>
-        <select
+        <select id={formId + "-leaseId"} aria-required="true" aria-invalid={!!errors.leaseId} aria-describedby={errors.leaseId ? formId + "-leaseId-error" : undefined}
           {...register("leaseId")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">Sélectionner un bail</option>
           {leases.map((lease) => (
@@ -50,83 +53,83 @@ export function PaymentForm({
           ))}
         </select>
         {errors.leaseId && (
-          <p className="text-red-500 text-sm mt-1">{errors.leaseId.message}</p>
+          <p id={formId + "-leaseId-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.leaseId.message}</p>
         )}
       </div>
 
       {/* Period */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-period"} className="block text-sm font-medium text-gray-700 mb-1">
           Période (YYYY-MM) *
         </label>
-        <input
+        <input id={formId + "-period"} aria-required="true" aria-invalid={!!errors.period} aria-describedby={errors.period ? formId + "-period-error" : undefined}
           type="month"
           {...register("period")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.period && (
-          <p className="text-red-500 text-sm mt-1">{errors.period.message}</p>
+          <p id={formId + "-period-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.period.message}</p>
         )}
       </div>
 
       {/* Due Date */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-dueDate"} className="block text-sm font-medium text-gray-700 mb-1">
           Date d&apos;échéance *
         </label>
-        <input
+        <input id={formId + "-dueDate"} aria-required="true" aria-invalid={!!errors.dueDate} aria-describedby={errors.dueDate ? formId + "-dueDate-error" : undefined}
           type="date"
           {...register("dueDate")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.dueDate && (
-          <p className="text-red-500 text-sm mt-1">{errors.dueDate.message}</p>
+          <p id={formId + "-dueDate-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.dueDate.message}</p>
         )}
       </div>
 
       {/* Amount Due */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-amountDue"} className="block text-sm font-medium text-gray-700 mb-1">
           Montant dû (€) *
         </label>
-        <input
+        <input id={formId + "-amountDue"} aria-required="true" aria-invalid={!!errors.amountDue} aria-describedby={errors.amountDue ? formId + "-amountDue-error" : undefined} inputMode="decimal"
           type="number"
           step="0.01"
           {...register("amountDue", { valueAsNumber: true })}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.amountDue && (
-          <p className="text-red-500 text-sm mt-1">{errors.amountDue.message}</p>
+          <p id={formId + "-amountDue-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.amountDue.message}</p>
         )}
       </div>
 
       {/* Amount Paid */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-amountPaid"} className="block text-sm font-medium text-gray-700 mb-1">
           Montant payé (€)
         </label>
-        <input
+        <input id={formId + "-amountPaid"} aria-invalid={!!errors.amountPaid} aria-describedby={errors.amountPaid ? formId + "-amountPaid-error" : undefined} inputMode="decimal"
           type="number"
           step="0.01"
           {...register("amountPaid", { valueAsNumber: true })}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.amountPaid && (
-          <p className="text-red-500 text-sm mt-1">{errors.amountPaid.message}</p>
+          <p id={formId + "-amountPaid-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.amountPaid.message}</p>
         )}
       </div>
 
       {/* Payment Method */}
       <div>
-        <label htmlFor="payment-method" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-method"} className="block text-sm font-medium text-gray-700 mb-1">
           Méthode de paiement
         </label>
         <select
-          id="payment-method"
+          id={formId + "-method"}
           aria-invalid={!!errors.method}
-          aria-describedby={errors.method ? "payment-method-error" : undefined}
+          aria-describedby={errors.method ? formId + "-method-error" : undefined}
           {...register("method")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">—</option>
           <option value="Virement">Virement</option>
@@ -135,7 +138,7 @@ export function PaymentForm({
           <option value="Espèces">Espèces</option>
         </select>
         {errors.method && (
-          <p id="payment-method-error" className="text-red-500 text-sm mt-1">
+          <p id={formId + "-method-error"} role="alert" className="text-red-500 text-sm mt-1">
             {errors.method.message}
           </p>
         )}
@@ -143,25 +146,25 @@ export function PaymentForm({
 
       {/* Paid At */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-paidAt"} className="block text-sm font-medium text-gray-700 mb-1">
           Date de paiement
         </label>
-        <input
+        <input id={formId + "-paidAt"}
           type="date"
           {...register("paidAt")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
       {/* Comment */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-comment"} className="block text-sm font-medium text-gray-700 mb-1">
           Commentaire
         </label>
-        <textarea
+        <textarea id={formId + "-comment"}
           {...register("comment")}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 

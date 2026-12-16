@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { maintenanceSchema, type MaintenanceFormData } from "@/lib/validation";
@@ -20,6 +22,7 @@ export function MaintenanceForm({
   onCancel,
   defaultValues,
 }: MaintenanceFormProps) {
+  const formId = useId();
   const {
     register,
     handleSubmit,
@@ -46,15 +49,15 @@ export function MaintenanceForm({
   ];
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {/* Property */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-propertyId"} className="block text-sm font-medium text-gray-700 mb-1">
           Bien
         </label>
-        <select
+        <select id={formId + "-propertyId"}
           {...register("propertyId")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">— Aucun —</option>
           {properties.map((p) => (
@@ -67,12 +70,12 @@ export function MaintenanceForm({
 
       {/* Unit */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-unitId"} className="block text-sm font-medium text-gray-700 mb-1">
           Lot
         </label>
-        <select
+        <select id={formId + "-unitId"}
           {...register("unitId")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">— Aucun —</option>
           {units.map((u) => (
@@ -85,12 +88,12 @@ export function MaintenanceForm({
 
       {/* Category */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-category"} className="block text-sm font-medium text-gray-700 mb-1">
           Catégorie *
         </label>
-        <select
+        <select id={formId + "-category"} aria-required="true" aria-invalid={!!errors.category} aria-describedby={errors.category ? formId + "-category-error" : undefined}
           {...register("category")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">Sélectionner</option>
           {categories.map((cat) => (
@@ -100,45 +103,45 @@ export function MaintenanceForm({
           ))}
         </select>
         {errors.category && (
-          <p className="text-red-500 text-sm mt-1">{errors.category.message}</p>
+          <p id={formId + "-category-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.category.message}</p>
         )}
       </div>
 
       {/* Description */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-description"} className="block text-sm font-medium text-gray-700 mb-1">
           Description *
         </label>
-        <textarea
+        <textarea id={formId + "-description"} aria-required="true" aria-invalid={!!errors.description} aria-describedby={errors.description ? formId + "-description-error" : undefined}
           {...register("description")}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.description && (
-          <p className="text-red-500 text-sm mt-1">{errors.description.message}</p>
+          <p id={formId + "-description-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.description.message}</p>
         )}
       </div>
 
       {/* Vendor */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-vendor"} className="block text-sm font-medium text-gray-700 mb-1">
           Prestataire
         </label>
-        <input
+        <input id={formId + "-vendor"}
           type="text"
           {...register("vendor")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
       {/* Status */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-status"} className="block text-sm font-medium text-gray-700 mb-1">
           Statut *
         </label>
-        <select
+        <select id={formId + "-status"} aria-required="true"
           {...register("status")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="Planifié">Planifié</option>
           <option value="En cours">En cours</option>
@@ -148,64 +151,64 @@ export function MaintenanceForm({
       </div>
 
       {/* Dates */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-plannedAt"} className="block text-sm font-medium text-gray-700 mb-1">
             Date prévue
           </label>
-          <input
+          <input id={formId + "-plannedAt"}
             type="date"
             {...register("plannedAt")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-completedAt"} className="block text-sm font-medium text-gray-700 mb-1">
             Date terminée
           </label>
-          <input
+          <input id={formId + "-completedAt"}
             type="date"
             {...register("completedAt")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
 
       {/* Costs */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-costEstimate"} className="block text-sm font-medium text-gray-700 mb-1">
             Coût estimé (€)
           </label>
-          <input
+          <input id={formId + "-costEstimate"} inputMode="decimal"
             type="number"
             step="0.01"
             {...register("costEstimate", { valueAsNumber: true })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-costReal"} className="block text-sm font-medium text-gray-700 mb-1">
             Coût réel (€)
           </label>
-          <input
+          <input id={formId + "-costReal"} inputMode="decimal"
             type="number"
             step="0.01"
             {...register("costReal", { valueAsNumber: true })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
 
       {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-notes"} className="block text-sm font-medium text-gray-700 mb-1">
           Notes
         </label>
-        <textarea
+        <textarea id={formId + "-notes"}
           {...register("notes")}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 

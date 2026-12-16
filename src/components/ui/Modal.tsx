@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -53,9 +54,10 @@ export function Modal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  // Le bandeau fixe a son propre contexte d’empilement au-dessus du contenu.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
       <div
@@ -77,13 +79,13 @@ export function Modal({
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b shrink-0">
+        <div className="flex items-center justify-between pl-4 pr-2 py-2 border-b shrink-0">
           <h2 id={titleId} className="text-base sm:text-lg font-semibold text-gray-900 truncate pr-8">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center w-11 h-11 shrink-0 rounded-lg hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5 text-gray-500" aria-hidden />
           </button>
@@ -94,6 +96,7 @@ export function Modal({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
