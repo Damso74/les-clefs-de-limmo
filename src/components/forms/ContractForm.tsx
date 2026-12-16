@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contractSchema, type ContractFormData } from "@/lib/validation";
@@ -20,6 +22,7 @@ export function ContractForm({
   onCancel,
   defaultValues,
 }: ContractFormProps) {
+  const formId = useId();
   const {
     register,
     handleSubmit,
@@ -33,15 +36,15 @@ export function ContractForm({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {/* Type */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-type"} className="block text-sm font-medium text-gray-700 mb-1">
           Type *
         </label>
-        <select
+        <select id={formId + "-type"} aria-required="true" aria-invalid={!!errors.type} aria-describedby={errors.type ? formId + "-type-error" : undefined}
           {...register("type")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="HP">HP (Hors-Période)</option>
           <option value="Assurance">Assurance</option>
@@ -50,33 +53,33 @@ export function ContractForm({
           <option value="Autre">Autre</option>
         </select>
         {errors.type && (
-          <p className="text-red-500 text-sm mt-1">{errors.type.message}</p>
+          <p id={formId + "-type-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.type.message}</p>
         )}
       </div>
 
       {/* Vendor */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-vendor"} className="block text-sm font-medium text-gray-700 mb-1">
           Prestataire *
         </label>
-        <input
+        <input id={formId + "-vendor"} aria-required="true" aria-invalid={!!errors.vendor} aria-describedby={errors.vendor ? formId + "-vendor-error" : undefined}
           type="text"
           {...register("vendor")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
         {errors.vendor && (
-          <p className="text-red-500 text-sm mt-1">{errors.vendor.message}</p>
+          <p id={formId + "-vendor-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.vendor.message}</p>
         )}
       </div>
 
       {/* Property */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-propertyId"} className="block text-sm font-medium text-gray-700 mb-1">
           Bien associé
         </label>
-        <select
+        <select id={formId + "-propertyId"}
           {...register("propertyId")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">— Aucun —</option>
           {properties.map((p) => (
@@ -89,12 +92,12 @@ export function ContractForm({
 
       {/* Unit */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-unitId"} className="block text-sm font-medium text-gray-700 mb-1">
           Lot associé
         </label>
-        <select
+        <select id={formId + "-unitId"}
           {...register("unitId")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">— Aucun —</option>
           {units.map((u) => (
@@ -106,63 +109,63 @@ export function ContractForm({
       </div>
 
       {/* Dates */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-startDate"} className="block text-sm font-medium text-gray-700 mb-1">
             Date de début
           </label>
-          <input
+          <input id={formId + "-startDate"}
             type="date"
             {...register("startDate")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={formId + "-endDate"} className="block text-sm font-medium text-gray-700 mb-1">
             Date de fin
           </label>
-          <input
+          <input id={formId + "-endDate"}
             type="date"
             {...register("endDate")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
 
       {/* Renewal Date */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-renewalDate"} className="block text-sm font-medium text-gray-700 mb-1">
           Date de renouvellement
         </label>
-        <input
+        <input id={formId + "-renewalDate"}
           type="date"
           {...register("renewalDate")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
       {/* Annual Cost */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-annualCost"} className="block text-sm font-medium text-gray-700 mb-1">
           Coût annuel (€)
         </label>
-        <input
+        <input id={formId + "-annualCost"} inputMode="decimal"
           type="number"
           step="0.01"
           {...register("annualCost", { valueAsNumber: true })}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
       {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={formId + "-notes"} className="block text-sm font-medium text-gray-700 mb-1">
           Notes
         </label>
-        <textarea
+        <textarea id={formId + "-notes"}
           {...register("notes")}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 

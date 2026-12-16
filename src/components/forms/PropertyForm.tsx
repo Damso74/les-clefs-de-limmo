@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { propertySchema, type PropertyFormData } from "@/lib/validation";
@@ -11,6 +13,7 @@ interface PropertyFormProps {
 }
 
 export function PropertyForm({ onSubmit, onCancel, defaultValues }: PropertyFormProps) {
+  const formId = useId();
   const {
     register,
     handleSubmit,
@@ -21,50 +24,50 @@ export function PropertyForm({ onSubmit, onCancel, defaultValues }: PropertyForm
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
-        <input
+        <label htmlFor={formId + "-name"} className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+        <input id={formId + "-name"} aria-required="true" aria-invalid={!!errors.name} aria-describedby={errors.name ? formId + "-name-error" : undefined}
           type="text"
           {...register("name")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
-        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
+        {errors.name && <p id={formId + "-name-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Adresse *</label>
-        <input
+        <label htmlFor={formId + "-address"} className="block text-sm font-medium text-gray-700 mb-1">Adresse *</label>
+        <input id={formId + "-address"} aria-required="true" aria-invalid={!!errors.address} aria-describedby={errors.address ? formId + "-address-error" : undefined}
           type="text"
           {...register("address")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
-        {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>}
+        {errors.address && <p id={formId + "-address-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.address.message}</p>}
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Ville *</label>
-          <input
+          <label htmlFor={formId + "-city"} className="block text-sm font-medium text-gray-700 mb-1">Ville *</label>
+          <input id={formId + "-city"} aria-required="true" aria-invalid={!!errors.city} aria-describedby={errors.city ? formId + "-city-error" : undefined}
             type="text"
             {...register("city")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          {errors.city && <p className="text-red-500 text-sm mt-1">{errors.city.message}</p>}
+          {errors.city && <p id={formId + "-city-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.city.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Code postal *</label>
-          <input
+          <label htmlFor={formId + "-postalCode"} className="block text-sm font-medium text-gray-700 mb-1">Code postal *</label>
+          <input id={formId + "-postalCode"} aria-required="true" aria-invalid={!!errors.postalCode} aria-describedby={errors.postalCode ? formId + "-postalCode-error" : undefined}
             type="text"
             {...register("postalCode")}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          {errors.postalCode && <p className="text-red-500 text-sm mt-1">{errors.postalCode.message}</p>}
+          {errors.postalCode && <p id={formId + "-postalCode-error"} role="alert" className="text-red-500 text-sm mt-1">{errors.postalCode.message}</p>}
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Type *</label>
-        <select
+        <label htmlFor={formId + "-type"} className="block text-sm font-medium text-gray-700 mb-1">Type *</label>
+        <select id={formId + "-type"} aria-required="true"
           {...register("type")}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="Immeuble">Immeuble</option>
           <option value="Maison">Maison</option>
@@ -73,53 +76,53 @@ export function PropertyForm({ onSubmit, onCancel, defaultValues }: PropertyForm
           <option value="Autre">Autre</option>
         </select>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Date d&apos;achat</label>
-          <input type="date" {...register("purchaseDate")} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+          <label htmlFor={formId + "-purchaseDate"} className="block text-sm font-medium text-gray-700 mb-1">Date d&apos;achat</label>
+          <input id={formId + "-purchaseDate"} type="date" {...register("purchaseDate")} className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Prix d&apos;achat (€)</label>
-          <input
+          <label htmlFor={formId + "-purchasePrice"} className="block text-sm font-medium text-gray-700 mb-1">Prix d&apos;achat (€)</label>
+          <input id={formId + "-purchasePrice"}
             type="number"
             step="1"
             {...register("purchasePrice", { setValueAs: (v) => (v === "" || Number.isNaN(Number(v)) ? undefined : Number(v)) })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Valeur estimée (€)</label>
-          <input
+          <label htmlFor={formId + "-estimatedValue"} className="block text-sm font-medium text-gray-700 mb-1">Valeur estimée (€)</label>
+          <input id={formId + "-estimatedValue"}
             type="number"
             step="1"
             {...register("estimatedValue", { setValueAs: (v) => (v === "" || Number.isNaN(Number(v)) ? undefined : Number(v)) })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Taxe foncière annuelle (€)</label>
-          <input
+          <label htmlFor={formId + "-annualPropertyTax"} className="block text-sm font-medium text-gray-700 mb-1">Taxe foncière annuelle (€)</label>
+          <input id={formId + "-annualPropertyTax"}
             type="number"
             step="1"
             {...register("annualPropertyTax", { setValueAs: (v) => (v === "" || Number.isNaN(Number(v)) ? undefined : Number(v)) })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Charges annuelles (€)</label>
-        <input
+        <label htmlFor={formId + "-annualCharges"} className="block text-sm font-medium text-gray-700 mb-1">Charges annuelles (€)</label>
+        <input id={formId + "-annualCharges"}
           type="number"
           step="1"
           {...register("annualCharges", { setValueAs: (v) => (v === "" || Number.isNaN(Number(v)) ? undefined : Number(v)) })}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-        <textarea {...register("notes")} rows={2} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+        <label htmlFor={formId + "-notes"} className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <textarea id={formId + "-notes"} {...register("notes")} rows={2} className="w-full min-w-0 min-h-11 scroll-mt-24 text-base sm:text-sm px-3 py-2 border aria-invalid:border-red-600 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
       </div>
       <div className="flex justify-end gap-3 pt-4 border-t">
         <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">Annuler</button>
